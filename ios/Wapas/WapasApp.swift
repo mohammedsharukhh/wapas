@@ -8,13 +8,19 @@ struct WapasApp: App {
 
     var body: some Scene {
         WindowGroup {
-            TabView {
-                RiderView()
-                    .tabItem { Label("Rider", systemImage: "shippingbox.fill") }
-                CustomerView()
-                    .tabItem { Label("Customer", systemImage: "wallet.pass.fill") }
-            }
-            .tint(Brand.sky)
+            RootView()
         }
+    }
+}
+
+struct MainTabs: View {
+    var body: some View {
+        TabView {
+            RiderView()
+                .tabItem { Label("Rider", systemImage: "shippingbox.fill") }
+            CustomerView()
+                .tabItem { Label("Customer", systemImage: "wallet.pass.fill") }
+        }
+        .tint(Brand.sky)
     }
 }

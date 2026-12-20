@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Wapas app icon: a return arrow around a rupee sign. Original mark. iOS rounds the corners itself. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#002E6E"/>
+      <stop offset="1" stop-color="#00BAF2"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <!-- return arrow: counter-clockwise ring with a gap at the top right -->
+    <path d="M 564.1 216.6 A 300 300 0 1 0 771.8 362" stroke-width="64"/>
+    <!-- rupee sign -->
+    <path d="M 400 372 H 632 M 400 452 H 632" stroke-width="50"/>
+    <path d="M 468 372 C 578 372 588 440 588 458 C 588 520 545 540 468 540 H 418 L 600 690" stroke-width="50"/>
+  </g>
+  <!-- arrow head -->
+  <polygon points="726.8,284.1 840.2,322.5 703.4,401.5" fill="#FFFFFF"/>
+</svg>

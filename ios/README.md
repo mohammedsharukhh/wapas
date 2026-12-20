@@ -19,17 +19,22 @@ SwiftUI, iOS 17+. Paytm-style look (light blue and navy, white cards, rounded bu
 | `CustomerView.swift` | Wallet balance and refunds list |
 | `SettingsView.swift` | Mock mode, backend URL, test connection, reset demo |
 | `CameraPicker.swift` | System camera (photo library on the Simulator) |
+| `SplashView.swift` | 1.5 s animated splash (logo + wordmark), then the tabs |
+| `Assets.xcassets` | App icon (1024 px), splash logo, launch screen mark and colours |
+
+The logo is an original Wapas mark (a return arrow around a rupee sign). Sources are in `docs/brand/`.
 
 ## Setup (about 5 minutes)
 
 1. Xcode: File > New > Project > iOS > App. Product name `Wapas`, interface SwiftUI, language Swift. Save it inside `ios/` so the project sits at `ios/Wapas.xcodeproj`.
-2. Delete the generated `ContentView.swift` and `WapasApp.swift` (Move to Trash).
-3. Drag all the `.swift` files from `ios/Wapas/` into the project navigator. Tick the Wapas target.
+2. Delete the generated `ContentView.swift`, `WapasApp.swift` and `Assets.xcassets` (Move to Trash).
+3. Drag all the `.swift` files **and** `Assets.xcassets` from `ios/Wapas/` into the project navigator. Tick the Wapas target. The app icon appears under Assets > AppIcon.
 4. Target > General: Minimum Deployments iOS 17.0.
 5. Target > Info, add these keys:
    - `Privacy - Camera Usage Description` = "Take photos of the returned item"
    - `Privacy - Photo Library Usage Description` = "Pick a photo of the returned item"
    - `App Transport Security Settings` > `Allow Arbitrary Loads` = YES (the demo backend is plain http on the local Wi-Fi)
+   - `Launch Screen` (a dictionary; Xcode adds an empty one by default) > add `Background color` = `LaunchBackground` and `Image Name` = `LaunchLogo`. This shows the navy screen with the white mark while the app loads, then the animated splash takes over.
 6. Run. It starts in **mock mode**, so the whole flow works with no backend: OTP `4821`, any photo.
 
 ## Connect to the real backend
