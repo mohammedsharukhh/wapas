@@ -11,17 +11,21 @@ android/   Kotlin + Jetpack Compose app: Rider tab + Customer tab
 docs/      api.md, the JSON contract all three share
 ```
 
-## Who builds what
+## Who builds what (team of 3)
 
-| Role | Owns | First task |
+The demo runs on two phones, so the judges watch the refund land on a second phone: **Rider on the iPhone, Customer on the Android phone**, both talking to one backend on a laptop.
+
+| Who | Owns | Builds |
 |---|---|---|
-| iOS | `ios/` | Create the Xcode project, wire the camera, polish the verdict screen and wallet animation |
-| Android | `android/` | Open in Android Studio, run against the backend, match the iOS flow |
-| Backend | `backend/app/main.py`, `db.py` | Run it on one laptop for everyone, keep `docs/api.md` true, demo reset |
-| AI prompt | `backend/app/ai.py` | Tune the prompt on real photos: right kurta, wrong colour, phone-screen photo, no tags |
-| Demo + slides | slides, props | Two kurtas, a printed seal bag, the backup video, the 5 slides |
+| Sharuk (iOS) | `ios/`, Rider tab | The Rider app: pickup screen, return OTP entry, camera (item + seal bag), upload, AI verdict screen |
+| Android dev | `android/`, Customer tab | The Customer app: wallet balance, the ₹1,499 credit animation, and a mock kirana QR spend screen |
+| Senior Android dev | `backend/` (`main.py`, `db.py`, `ai.py`) | The backend and the AI check: real photo check working and tested on about 10 photos of the right and wrong kurta (plus a phone-screen photo), hosted on one laptop on the venue Wi-Fi so both phones reach it. Leads connecting all three parts. |
+| All three | demo | Rehearse the full demo twice and record the backup video before the last hour |
 
-Change the JSON shape only in `docs/api.md` first, then tell the app owners.
+Notes:
+- Both apps were started with both tabs. iOS only needs to polish the **Rider** tab and Android only the **Customer** tab; the other tab can stay as it is or be removed.
+- The mock kirana QR spend can stay inside the Android app (balance goes down locally, labelled sandbox). If it needs the backend, add the endpoint to `docs/api.md` first and agree it with the senior Android dev.
+- Change the JSON shape only in `docs/api.md` first, then tell the other two.
 
 ## Run the backend (one laptop, everyone points at it)
 
@@ -52,12 +56,12 @@ Never commit `.env` or any API key (`.gitignore` already blocks `.env`).
 
 ## Demo order (4 minutes)
 
-1. Show the sandbox order: ₹1,499 kurta, cash on delivery, delivered and paid. Tap **Reset demo** first.
-2. Customer has booked a return; the rider app shows the pickup.
+1. Show the sandbox order: ₹1,499 kurta, cash on delivery, delivered and paid. Tap **Reset demo** on the iPhone first.
+2. Customer has booked a return; the Rider app on the iPhone shows the pickup.
 3. At the "door" the customer reads out the return OTP (`4821`).
 4. Rider photographs the real kurta on stage, plus the numbered seal bag.
 5. AI verdict in about 10 seconds: match, tags on, no wear, full refund.
-6. Customer phone: wallet goes from ₹0 to ₹1,499 with the credit animation.
+6. Android phone (Customer app): wallet goes from ₹0 to ₹1,499 with the credit animation, then a mock kirana QR spend.
 7. Fraud try: Reset, then a different colour kurta, then a phone screen showing the catalogue picture. Both are held.
 8. Close on the slide: refund time 10 seconds against 6 days, loss rate as the pilot metric.
 
