@@ -4,11 +4,13 @@ Instant refunds for cash-on-delivery returns. When a COD order is returned, the 
 
 Team Bitbytecoders, Paytm Build for India AI Hackathon finale, 20 Dec 2026.
 
+**Start here:** [the plan](docs/PLAN.md) · [pitch deck](docs/Wapas_pitch.pptx) ([text version](docs/SLIDES.md)) · [API contract](docs/api.md)
+
 ```
 backend/   FastAPI + SQLite: orders, wallet, refund ledger, AI check
 ios/       SwiftUI app: Rider tab + Customer tab
 android/   Kotlin + Jetpack Compose app: Rider tab + Customer tab
-docs/      api.md, the JSON contract all three share
+docs/      PLAN.md (the full plan), Wapas_pitch.pptx + SLIDES.md (deck), api.md (the JSON contract)
 ```
 
 ## Who builds what (team of 3)
