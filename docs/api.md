@@ -5,9 +5,9 @@ All amounts are sandbox. Interactive docs while the backend runs: `/docs`.
 
 ## GET /health
 ```json
-{ "ok": true, "ai_provider": "claude" }
+{ "ok": true, "ai_provider": "gemini" }
 ```
-`ai_provider` is `claude`, `gemini` or `mock`.
+`ai_provider` is `gemini` (default), `claude` or `mock`.
 
 ## GET /pickups
 Orders waiting for a return pickup (rider's list).
@@ -60,7 +60,7 @@ Response 200:
   "credited_paise": 149900,
   "credited_rupees": 1499.0,
   "wallet_balance_rupees": 1499.0,
-  "ai_provider": "claude",
+  "ai_provider": "gemini",
   "sandbox": true
 }
 ```

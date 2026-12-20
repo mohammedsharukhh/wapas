@@ -40,14 +40,18 @@ Rules:
 Return only the JSON object."""
 
 
+DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+
+
 def _provider() -> str:
+    """Gemini by default. Claude only if Gemini has no key (or AI_PROVIDER says so). Mock with no keys."""
     p = (os.getenv("AI_PROVIDER") or "").strip().lower()
     if p:
         return p
-    if os.getenv("ANTHROPIC_API_KEY"):
-        return "claude"
     if os.getenv("GEMINI_API_KEY"):
         return "gemini"
+    if os.getenv("ANTHROPIC_API_KEY"):
+        return "claude"
     return "mock"
 
 
@@ -94,7 +98,7 @@ def _check_claude(prompt: str, imgs) -> dict:
 
 
 def _check_gemini(prompt: str, imgs) -> dict:
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    model = os.getenv("GEMINI_MODEL") or DEFAULT_GEMINI_MODEL
     parts = [{"inline_data": {"mime_type": t, "data": base64.b64encode(b).decode()}} for b, t in imgs]
     parts.append({"text": prompt})
     schema = {k: v for k, v in VERDICT_SCHEMA.items() if k != "additionalProperties"}
@@ -108,8 +112,10 @@ def _check_gemini(prompt: str, imgs) -> dict:
         json=body,
         timeout=60,
     )
-    r.raise_for_status()
-    text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+    if r.status_code >= 400:
+        raise RuntimeError(f"Gemini error {r.status_code}: {r.text[:300]}")
+    parts = r.json()["candidates"][0]["content"]["parts"]
+    text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
     return json.loads(text)
 
 

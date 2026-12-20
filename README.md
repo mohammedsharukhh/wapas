@@ -35,12 +35,13 @@ Notes:
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp ../.env.example .env        # add ONE key: ANTHROPIC_API_KEY or GEMINI_API_KEY
+cp ../.env.example .env        # put your Gemini key after GEMINI_API_KEY=
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 - Check: open `http://localhost:8000/health`, then `http://localhost:8000/docs` to try every endpoint.
-- No key yet? It runs with `AI_PROVIDER=mock` (fixed verdicts), so the apps can be built in parallel.
+- The AI is **Gemini** by default (`GEMINI_MODEL`, default `gemini-3.8-flash`). Claude is only an optional fallback if `GEMINI_API_KEY` is empty and `ANTHROPIC_API_KEY` is set.
+- No key yet? It runs in mock mode (fixed verdicts), so the apps can be built in parallel.
 - Phones on the same Wi-Fi use the laptop's IP, e.g. `http://192.168.1.20:8000`.
 - Put the catalogue photo of the kurta at `backend/assets/ORD1499.jpg`.
 - Quick test from the terminal:
@@ -74,7 +75,7 @@ Keep a recorded video of the full flow in case the venue Wi-Fi fails, and switch
 | Real | Sandbox / faked |
 |---|---|
 | Phone camera photos | Paytm wallet API (local SQLite wallet) |
-| Vision model call (Claude or Gemini) | Courier and pickup assignment |
+| Vision model call (Gemini; Claude optional) | Courier and pickup assignment |
 | Refund rules and ledger | KYC (OTP-only "basic" wallet) |
 | Return OTP check | Brand dashboard (slide) |
 
