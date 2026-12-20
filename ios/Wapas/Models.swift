@@ -1,6 +1,6 @@
 import Foundation
 
-struct Order: Codable, Identifiable {
+struct Order: Codable, Identifiable, Hashable {
     let id: String
     let customerId: String
     let brand: String
@@ -14,7 +14,7 @@ struct Order: Codable, Identifiable {
 struct Verdict: Codable {
     let match: Bool
     let tagsOn: Bool
-    let damage: String
+    let damage: String            // none | minor | major
     let used: Bool
     let screenPhoto: Bool
     let sealNumber: String
@@ -45,4 +45,9 @@ struct Wallet: Codable {
     let balanceRupees: Double
     let kyc: String
     let transactions: [WalletTxn]
+}
+
+struct Health: Codable {
+    let ok: Bool
+    let aiProvider: String
 }
