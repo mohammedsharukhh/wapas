@@ -21,7 +21,8 @@ data class Order(
 )
 
 data class Verdict(
-    val match: Boolean, val tagsOn: Boolean, val damage: String, val screenPhoto: Boolean,
+    val match: Boolean, val screenIntact: Boolean, val packagingOk: Boolean, val damage: String,
+    val serialMatch: Boolean, val screenPhoto: Boolean,
     val sealNumber: String, val decision: String, val reason: String,
 )
 
@@ -67,7 +68,9 @@ object Api {
             val v = o.getJSONObject("verdict")
             VerifyResult(
                 verdict = Verdict(
-                    match = v.getBoolean("match"), tagsOn = v.getBoolean("tags_on"), damage = v.getString("damage"),
+                    match = v.getBoolean("match"), screenIntact = v.getBoolean("screen_intact"),
+                    packagingOk = v.getBoolean("packaging_ok"), damage = v.getString("damage"),
+                    serialMatch = v.getBoolean("serial_match"),
                     screenPhoto = v.getBoolean("screen_photo"), sealNumber = v.optString("seal_number"),
                     decision = v.getString("decision"), reason = v.getString("reason"),
                 ),

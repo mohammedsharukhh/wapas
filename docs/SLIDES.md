@@ -30,12 +30,12 @@ The brand waits for the warehouse to inspect the item, because nobody at the doo
 6. Learning loop: hub scan confirms or overturns, and resets limits
 
 ## 5. Live demo: two phones, one real return
-1. ₹1,499 COD kurta, delivered and paid
+1. iPhone ordered on COD, delivered and paid
 2. Customer gives the return OTP
-3. Rider (iPhone) shoots the kurta and seal bag
-4. AI verdict: match, tags on, full refund
-5. Customer (Android) sees ₹1,499 land
-6. Fraud try: wrong colour, then a screen photo, both held
+3. Rider (phone) shoots the iPhone with its IMEI showing, and the seal bag
+4. AI verdict: same model, screen intact, IMEI matches, full refund
+5. Customer (phone) sees the refund land
+6. Fraud try: wrong model, then a photo of a screen, both held
 7. ₹300 spent at a mock kirana QR
 
 Real: camera photos, model call, refund rules and ledger, OTP check. Sandbox: Paytm wallet API, courier, KYC, brand dashboard.

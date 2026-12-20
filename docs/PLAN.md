@@ -136,17 +136,19 @@ At the door, the rider photographs the returned item; a vision model checks it a
 
 Two phones: **Rider app on the iPhone, Customer app on the Android phone**, one backend on a laptop.
 
-1. Show the sandbox D2C order: ₹1,499 kurta, cash on delivery, delivered and paid. Tap **Reset demo** first.
+1. Show the sandbox order: an iPhone (price set in `backend/app/demo_config.py`), cash on delivery, delivered and paid. Tap **Reset demo** first.
 2. The customer has booked a return; the rider app shows the pickup.
 3. At the "door" the customer gives the return OTP (`4821`), and the rider opens the camera.
-4. The rider photographs the real kurta on stage, plus the seal bag number.
-5. The AI verdict appears in about 10 seconds: match, tags on, no wear, full refund now.
-6. Customer phone: ₹1,499 is credited with the animation.
-7. Fraud try: a different colour kurta, then a phone screen showing the catalogue picture. Both are held.
+4. The rider photographs the real iPhone on stage with its IMEI showing (box label or About screen), plus the seal bag number.
+5. The AI verdict appears in about 10 seconds: same model and colour, screen intact, IMEI matches, full refund now.
+6. Customer phone: the full price is credited with the animation.
+7. Fraud try: a different phone model, then a screen showing the catalogue picture. Both are held.
 8. The customer pays ₹300 at a mock kirana QR, then the app offers full KYC.
 9. Close: refund time 10 seconds against 6 days, loss rate as the pilot metric.
 
-**Bring:** two real items (one right, one wrong colour), a printed seal bag, a recorded backup video in case the Wi-Fi fails.
+**Bring:** the demo iPhone, a second phone of a different model for the fraud try, a printed seal bag, and a recorded backup video in case the Wi-Fi fails.
+
+**Phones and the refund rule:** full refund at the door only when the IMEI matches the order. If the IMEI isn't visible, the customer gets a part refund now and the rest after the hub check.
 
 **Keep it honest:** say which parts are real (camera, model call, ledger) and which are sandbox (Paytm wallet API, courier, KYC, brand dashboard).
 
@@ -155,8 +157,8 @@ Two phones: **Rider app on the iPhone, Customer app on the Android phone**, one 
 | Who | Builds | Done when |
 |---|---|---|
 | iOS dev | Rider app in `ios/`: pickup list, OTP, camera (item + seal), upload, verdict screen | A real photo goes from the iPhone to the backend and the verdict shows |
-| Android dev | Customer app in `android/`: wallet balance, ₹1,499 credit animation, mock kirana QR spend | The balance moves within 2 seconds of the rider's check |
-| Senior Android dev | `backend/` and the AI check; tests on about 10 photos of the right and wrong kurta plus a screen photo; hosts it on one laptop on the venue Wi-Fi; leads integration | Right kurta refunds, wrong colour and screen photo hold, both phones reach the laptop |
+| Android dev | Customer app in `android/`: wallet balance, refund credit animation, mock kirana QR spend | The balance moves within 2 seconds of the rider's check |
+| Senior Android dev | `backend/` and the AI check; tests on about 10 photos of the right and wrong iPhone plus a photo of a screen; hosts it on one laptop on the venue Wi-Fi; leads integration | Right iPhone refunds, wrong model and screen photo hold, both phones reach the laptop |
 | All three | Two full rehearsals and the backup video before the last hour | Demo runs in under 4 minutes |
 
 Suggested order for the day:

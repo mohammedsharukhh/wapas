@@ -20,8 +20,8 @@ The demo runs on two phones, so the judges watch the refund land on a second pho
 | Who | Owns | Builds |
 |---|---|---|
 | Sharuk (iOS) | `ios/`, Rider tab | The Rider app: pickup screen, return OTP entry, camera (item + seal bag), upload, AI verdict screen |
-| Android dev | `android/`, Customer tab | The Customer app: wallet balance, the ₹1,499 credit animation, and a mock kirana QR spend screen |
-| Senior Android dev | `backend/` (`main.py`, `db.py`, `ai.py`) | The backend and the AI check: real photo check working and tested on about 10 photos of the right and wrong kurta (plus a phone-screen photo), hosted on one laptop on the venue Wi-Fi so both phones reach it. Leads connecting all three parts. |
+| Android dev | `android/`, Customer tab | The Customer app: wallet balance, the refund credit animation, and a mock kirana QR spend screen |
+| Senior Android dev | `backend/` (`main.py`, `db.py`, `ai.py`) | The backend and the AI check: real photo check working and tested on about 10 photos of the right and wrong iPhone (plus a photo of a screen), hosted on one laptop on the venue Wi-Fi so both phones reach it. Leads connecting all three parts. |
 | All three | demo | Rehearse the full demo twice and record the backup video before the last hour |
 
 Notes:
@@ -43,10 +43,10 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 - The AI is **Gemini** by default (`GEMINI_MODEL`, default `gemini-3.8-flash`). Claude is only an optional fallback if `GEMINI_API_KEY` is empty and `ANTHROPIC_API_KEY` is set.
 - No key yet? It runs in mock mode (fixed verdicts), so the apps can be built in parallel.
 - Phones on the same Wi-Fi use the laptop's IP, e.g. `http://192.168.1.20:8000`.
-- Put the catalogue photo of the kurta at `backend/assets/ORD1499.jpg`.
+- Set the demo phone, its price and the last 4 digits of its IMEI in `backend/app/demo_config.py` (the price is a placeholder until you do). Put a catalogue photo of that model at `backend/assets/ORD1001.jpg`.
 - Quick test from the terminal:
   ```bash
-  curl -X POST localhost:8000/returns/ORD1499/verify -F otp=4821 -F "photo=@kurta.jpg;type=image/jpeg"
+  curl -X POST localhost:8000/returns/ORD1001/verify -F otp=4821 -F "photo=@iphone.jpg;type=image/jpeg"
   curl -X POST localhost:8000/demo/reset
   ```
 
@@ -59,14 +59,16 @@ Never commit `.env` or any API key (`.gitignore` already blocks `.env`).
 
 ## Demo order (4 minutes)
 
-1. Show the sandbox order: ₹1,499 kurta, cash on delivery, delivered and paid. Tap **Reset demo** on the iPhone first.
-2. Customer has booked a return; the Rider app on the iPhone shows the pickup.
+1. Show the sandbox order: an iPhone, cash on delivery, delivered and paid. Tap **Reset demo** on the Rider phone first.
+2. Customer has booked a return; the Rider app shows the pickup.
 3. At the "door" the customer reads out the return OTP (`4821`).
-4. Rider photographs the real kurta on stage, plus the numbered seal bag.
-5. AI verdict in about 10 seconds: match, tags on, no wear, full refund.
-6. Android phone (Customer app): wallet goes from ₹0 to ₹1,499 with the credit animation, then a mock kirana QR spend.
-7. Fraud try: Reset, then a different colour kurta, then a phone screen showing the catalogue picture. Both are held.
+4. Rider photographs the real iPhone on stage with its IMEI showing (box label, or Settings > General > About on the phone), plus the numbered seal bag.
+5. AI verdict in about 10 seconds: same model, screen intact, IMEI matches, full refund.
+6. Customer phone: the wallet goes from ₹0 to the phone's price with the credit animation, then a mock kirana QR spend.
+7. Fraud try: Reset, then a different phone model, then a laptop or phone screen showing the catalogue picture. Both are held.
 8. Close on the slide: refund time 10 seconds against 6 days, loss rate as the pilot metric.
+
+Phones cost more, so the rule is: full refund at the door only when the IMEI matches the order. If the IMEI isn't visible, the customer gets a part refund now and the rest after the hub check.
 
 Keep a recorded video of the full flow in case the venue Wi-Fi fails, and switch the backend to `AI_PROVIDER=mock` as a last resort.
 

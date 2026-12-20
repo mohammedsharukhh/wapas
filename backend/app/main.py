@@ -13,6 +13,7 @@ except ImportError:
     pass
 
 from . import ai, db
+from .demo_config import INSTANT_FULL_REFUND_LIMIT_RUPEES
 
 PARTIAL_PCT = int(os.getenv("PARTIAL_REFUND_PERCENT", "50"))
 MAX_PHOTO_BYTES = 8 * 1024 * 1024
@@ -90,7 +91,7 @@ async def verify_return(
     otp: str = Form(...),
     photo: UploadFile = File(...),
     seal_photo: UploadFile | None = File(None),
-    mock_case: str | None = Form(None),  # only used when AI_PROVIDER=mock: ok | wrong | screen
+    mock_case: str | None = Form(None),  # only used when AI_PROVIDER=mock: ok | partial | wrong | screen
 ):
     with db.connect() as conn:
         order = conn.execute("SELECT * FROM orders WHERE id=?", (order_id,)).fetchone()
@@ -107,17 +108,25 @@ async def verify_return(
     try:
         verdict, provider = ai.check_return(order, photo_bytes, photo_type, seal_bytes, seal_type, mock_case)
     except Exception as e:  # noqa: BLE001 - surface AI failures as a hold, never as a refund
-        verdict = dict(match=False, tags_on=False, damage="none", used=False, screen_photo=False,
-                       seal_number="", decision="hold", confidence=0.0,
+        verdict = dict(match=False, screen_intact=False, packaging_ok=False, damage="none", used=False,
+                       serial_match=False, screen_photo=False, seal_number="", decision="hold", confidence=0.0,
                        reason=f"Could not check the photo, so the refund is on hold ({type(e).__name__}).")
         provider = "error"
 
     # Server-side guard rails: the model suggests, these rules decide.
     decision = verdict.get("decision", "hold")
-    if not verdict.get("match") or verdict.get("screen_photo") or verdict.get("damage") == "major":
+    if (not verdict.get("match") or verdict.get("screen_photo") or verdict.get("damage") == "major"
+            or not verdict.get("screen_intact")):
         decision = "hold"
-    if decision == "full_refund" and (not verdict.get("tags_on") or verdict.get("used") or verdict.get("damage") != "none"):
+    if decision == "full_refund" and (not verdict.get("packaging_ok") or verdict.get("used")
+                                      or verdict.get("damage") != "none"):
         decision = "partial_refund"
+    # Costly items (phones): full refund at the door only when the IMEI matches the order.
+    if (decision == "full_refund" and order["amount_paise"] > INSTANT_FULL_REFUND_LIMIT_RUPEES * 100
+            and not verdict.get("serial_match")):
+        decision = "partial_refund"
+        if "IMEI" not in verdict.get("reason", ""):
+            verdict["reason"] = verdict.get("reason", "") + " IMEI not confirmed, so the rest comes after the hub check."
     verdict["decision"] = decision
 
     amount = order["amount_paise"]

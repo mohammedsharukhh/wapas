@@ -13,9 +13,11 @@ struct Order: Codable, Identifiable, Hashable {
 
 struct Verdict: Codable {
     let match: Bool
-    let tagsOn: Bool
+    let screenIntact: Bool
+    let packagingOk: Bool
     let damage: String            // none | minor | major
     let used: Bool
+    let serialMatch: Bool         // IMEI / serial readable and matches the order
     let screenPhoto: Bool
     let sealNumber: String
     let decision: String          // full_refund | partial_refund | hold

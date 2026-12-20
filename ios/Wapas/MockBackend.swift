@@ -5,13 +5,14 @@ import Foundation
 final class MockBackend {
     static let shared = MockBackend()
 
+    // Edit to match the phone you demo (the backend's copy is backend/app/demo_config.py).
     private let demoOrder = Order(
-        id: "ORD1499",
+        id: "ORD1001",
         customerId: AppSettings.demoCustomerID,
-        brand: "Demo D2C Store",
-        productName: "Cotton kurta",
-        productDescription: "Indigo blue straight-cut cotton kurta, size M, white thread embroidery at the neck. Brand tags attached.",
-        amountRupees: 1499,
+        brand: "Demo Electronics Store",
+        productName: "iPhone 15 (128 GB, Black)",
+        productDescription: "Apple iPhone 15, 128 GB, Black. Screen and back glass intact. Original box with the USB-C cable.",
+        amountRupees: 69900,
         paymentMode: "COD",
         status: "return_requested"
     )
@@ -33,21 +34,25 @@ final class MockBackend {
         let verdict: Verdict
         switch AppSettings.mockVerdict {
         case "partial":
-            verdict = Verdict(match: true, tagsOn: false, damage: "none", used: false, screenPhoto: false,
-                              sealNumber: "WP-000123", decision: "partial_refund", confidence: 0.86,
-                              reason: "Matches the order, but the brand tag is missing.")
+            verdict = Verdict(match: true, screenIntact: true, packagingOk: true, damage: "none", used: false,
+                              serialMatch: false, screenPhoto: false, sealNumber: "WP-000123",
+                              decision: "partial_refund", confidence: 0.88,
+                              reason: "Matches the order, but the IMEI isn't visible, so the rest comes after the hub check.")
         case "wrong":
-            verdict = Verdict(match: false, tagsOn: true, damage: "none", used: false, screenPhoto: false,
-                              sealNumber: "WP-000123", decision: "hold", confidence: 0.9,
-                              reason: "Colour does not match the ordered indigo kurta.")
+            verdict = Verdict(match: false, screenIntact: true, packagingOk: true, damage: "none", used: false,
+                              serialMatch: false, screenPhoto: false, sealNumber: "WP-000123",
+                              decision: "hold", confidence: 0.9,
+                              reason: "This is a different model from the one ordered.")
         case "screen":
-            verdict = Verdict(match: true, tagsOn: true, damage: "none", used: false, screenPhoto: true,
-                              sealNumber: "", decision: "hold", confidence: 0.95,
-                              reason: "This is a photo of a screen, not the real item.")
+            verdict = Verdict(match: true, screenIntact: true, packagingOk: true, damage: "none", used: false,
+                              serialMatch: false, screenPhoto: true, sealNumber: "",
+                              decision: "hold", confidence: 0.95,
+                              reason: "This is a photo of another screen, not the real phone.")
         default:
-            verdict = Verdict(match: true, tagsOn: true, damage: "none", used: false, screenPhoto: false,
-                              sealNumber: "WP-000123", decision: "full_refund", confidence: 0.93,
-                              reason: "Matches the order, tags on, no signs of use.")
+            verdict = Verdict(match: true, screenIntact: true, packagingOk: true, damage: "none", used: false,
+                              serialMatch: true, screenPhoto: false, sealNumber: "WP-000123",
+                              decision: "full_refund", confidence: 0.93,
+                              reason: "Same model and colour, screen intact, IMEI matches the order.")
         }
 
         let credit: Double

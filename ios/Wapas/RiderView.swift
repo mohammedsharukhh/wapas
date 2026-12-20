@@ -193,9 +193,9 @@ struct PickupFlowView: View {
 
                 // Step 2: photos
                 VStack(alignment: .leading, spacing: 12) {
-                    StepHeader(number: 2, title: "Photos", subtitle: "Item with tags visible, then the seal bag number")
+                    StepHeader(number: 2, title: "Photos", subtitle: "The phone with its IMEI visible (box label or About screen), then the seal bag")
                     HStack(spacing: 12) {
-                        CaptureTile(title: "Item", required: true, image: itemPhoto) { showItemCamera = true }
+                        CaptureTile(title: "Phone", required: true, image: itemPhoto) { showItemCamera = true }
                         CaptureTile(title: "Seal bag", required: false, image: sealPhoto) { showSealCamera = true }
                     }
                 }
@@ -342,7 +342,7 @@ struct CaptureTile: View {
 // MARK: - Checking
 
 struct CheckingView: View {
-    private let steps = ["Uploading photos", "Matching with the order", "Checking tags and wear", "Deciding the refund"]
+    private let steps = ["Uploading photos", "Matching model and colour", "Checking screen and IMEI", "Deciding the refund"]
     @State private var current = 0
 
     var body: some View {
@@ -422,11 +422,12 @@ struct VerdictView: View {
                 .card()
 
                 VStack(spacing: 10) {
-                    CheckRow(label: "Matches the order", ok: v.match)
-                    CheckRow(label: "Tags on", ok: v.tagsOn)
+                    CheckRow(label: "Same model and colour", ok: v.match)
+                    CheckRow(label: "Screen intact", ok: v.screenIntact)
+                    CheckRow(label: "IMEI matches the order", ok: v.serialMatch)
+                    CheckRow(label: "Box and accessories", ok: v.packagingOk)
                     CheckRow(label: "No damage", ok: v.damage == "none", detail: v.damage == "none" ? nil : v.damage.capitalized)
-                    CheckRow(label: "Not used", ok: !v.used)
-                    CheckRow(label: "Real item, not a screen", ok: !v.screenPhoto)
+                    CheckRow(label: "Real phone, not a photo of a screen", ok: !v.screenPhoto)
                     if !v.sealNumber.isEmpty {
                         HStack {
                             Text("Seal bag").foregroundStyle(Brand.textSecondary)

@@ -16,8 +16,8 @@ struct SettingsView: View {
                     if mockMode {
                         Picker("Mock verdict", selection: $mockVerdict) {
                             Text("Full refund").tag("ok")
-                            Text("Part refund").tag("partial")
-                            Text("Wrong item (hold)").tag("wrong")
+                            Text("IMEI not visible (part refund)").tag("partial")
+                            Text("Wrong model (hold)").tag("wrong")
                             Text("Screen photo (hold)").tag("screen")
                         }
                     }

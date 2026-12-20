@@ -14,20 +14,22 @@ Orders waiting for a return pickup (rider's list).
 ```json
 [
   {
-    "id": "ORD1499",
+    "id": "ORD1001",
     "customer_id": "CUST1",
-    "brand": "Demo D2C Store",
-    "product_name": "Cotton kurta",
-    "product_description": "Indigo blue straight-cut cotton kurta, size M, ...",
-    "product_image": "ORD1499.jpg",
-    "amount_paise": 149900,
-    "amount_rupees": 1499.0,
+    "brand": "Demo Electronics Store",
+    "product_name": "iPhone 15 (128 GB, Black)",
+    "product_description": "Apple iPhone 15, 128 GB, Black. Screen and back glass intact, ...",
+    "product_image": "ORD1001.jpg",
+    "serial_last4": "0000",
+    "amount_paise": 6990000,
+    "amount_rupees": 69900.0,
     "payment_mode": "COD",
     "status": "return_requested"
   }
 ]
 ```
 `status`: `return_requested` | `refunded` | `partially_refunded` | `held`. The return OTP is never sent to the apps.
+The demo phone, its price and its IMEI ending are set in `backend/app/demo_config.py` (placeholders until you edit them).
 
 ## GET /orders/{order_id}
 One order, same shape as an item above.
@@ -38,34 +40,37 @@ One order, same shape as an item above.
 | Field | Required | Notes |
 |---|---|---|
 | `otp` | yes | Return OTP the customer reads out. Demo value: `4821` |
-| `photo` | yes | JPEG/PNG/WebP of the returned item, up to 8 MB (send ~1600px JPEG) |
+| `photo` | yes | JPEG/PNG/WebP of the returned phone with its IMEI visible (box label or its own About screen), up to 8 MB (send ~1600px JPEG) |
 | `seal_photo` | no | Photo of the numbered seal bag |
-| `mock_case` | no | Only when the backend runs with `AI_PROVIDER=mock`: `ok`, `wrong` or `screen` |
+| `mock_case` | no | Only when the backend runs in mock mode: `ok`, `partial` (IMEI not visible), `wrong` (other model) or `screen` |
 
 Response 200:
 ```json
 {
-  "order_id": "ORD1499",
+  "order_id": "ORD1001",
   "verdict": {
     "match": true,
-    "tags_on": true,
+    "screen_intact": true,
+    "packaging_ok": true,
     "damage": "none",
     "used": false,
+    "serial_match": true,
     "screen_photo": false,
     "seal_number": "WP-000123",
     "decision": "full_refund",
     "confidence": 0.93,
-    "reason": "Matches the order, tags on, no signs of use."
+    "reason": "Same model and colour, screen intact, IMEI matches the order."
   },
-  "credited_paise": 149900,
-  "credited_rupees": 1499.0,
-  "wallet_balance_rupees": 1499.0,
+  "credited_paise": 6990000,
+  "credited_rupees": 69900.0,
+  "wallet_balance_rupees": 69900.0,
   "ai_provider": "gemini",
   "sandbox": true
 }
 ```
 - `decision`: `full_refund` (100%), `partial_refund` (`PARTIAL_REFUND_PERCENT`, default 50%), `hold` (0, rider can re-shoot).
-- The server overrides the model: no match, screen photo or major damage is always `hold`; missing tags, use or minor damage can never be `full_refund`.
+- The server overrides the model: no match, a cracked screen, a photo of a screen or major damage is always `hold`; missing box or accessories, use or minor damage can never be `full_refund`.
+- Costly items (above `INSTANT_FULL_REFUND_LIMIT_RUPEES`, ₹10,000 by default) get a `full_refund` only when `serial_match` is true. Otherwise they get a `partial_refund` now and the rest after the hub check.
 - If the AI call fails, the result is a `hold`, never a refund.
 
 Errors (`{"detail": "..."}`): 401 wrong OTP, 404 unknown order, 409 already refunded, 413 photo too large, 415 wrong image type.
@@ -76,11 +81,11 @@ Errors (`{"detail": "..."}`): 401 wrong OTP, 404 unknown order, 409 already refu
   "customer_id": "CUST1",
   "name": "Priya",
   "phone": "98XXXXXX10",
-  "balance_paise": 149900,
-  "balance_rupees": 1499.0,
+  "balance_paise": 6990000,
+  "balance_rupees": 69900.0,
   "kyc": "otp_basic",
   "transactions": [
-    { "order_id": "ORD1499", "amount_paise": 149900, "amount_rupees": 1499.0,
+    { "order_id": "ORD1001", "amount_paise": 6990000, "amount_rupees": 69900.0,
       "decision": "full_refund", "reason": "...", "created_at": "2026-12-20 10:15:02" }
   ]
 }

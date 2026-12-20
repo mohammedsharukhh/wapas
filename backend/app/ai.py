@@ -8,17 +8,20 @@ import httpx
 VERDICT_SCHEMA = {
     "type": "object",
     "properties": {
-        "match": {"type": "boolean", "description": "Same product as the order (type, colour, pattern)."},
-        "tags_on": {"type": "boolean", "description": "Brand/swing tags visibly attached."},
+        "match": {"type": "boolean", "description": "Same product as the order: model, storage if visible, colour."},
+        "screen_intact": {"type": "boolean", "description": "Screen and glass have no cracks or chips."},
+        "packaging_ok": {"type": "boolean", "description": "Original box and the listed accessories are there."},
         "damage": {"type": "string", "enum": ["none", "minor", "major"]},
-        "used": {"type": "boolean", "description": "Signs of wear, washing, stains or creases from use."},
-        "screen_photo": {"type": "boolean", "description": "Photo is of a screen/printout, not a real item."},
+        "used": {"type": "boolean", "description": "Signs of heavy use: scratches, dents, worn edges."},
+        "serial_match": {"type": "boolean", "description": "IMEI or serial is readable and its last 4 digits match the order. False if not visible."},
+        "screen_photo": {"type": "boolean", "description": "Photo is of another screen or a printout, not the real item."},
         "seal_number": {"type": "string", "description": "Seal bag number read from the photo, or empty."},
         "decision": {"type": "string", "enum": ["full_refund", "partial_refund", "hold"]},
         "confidence": {"type": "number"},
         "reason": {"type": "string", "description": "One short sentence the rider and customer can read."},
     },
-    "required": ["match", "tags_on", "damage", "used", "screen_photo", "seal_number", "decision", "confidence", "reason"],
+    "required": ["match", "screen_intact", "packaging_ok", "damage", "used", "serial_match",
+                 "screen_photo", "seal_number", "decision", "confidence", "reason"],
     "additionalProperties": False,
 }
 
@@ -27,14 +30,17 @@ PROMPT = """You check returned items at the customer's door for an instant refun
 Order: {product_name}
 Catalogue description: {product_description}
 Price: Rs {amount}
+Expected IMEI / serial ending: {serial}
 
 The first image is the rider's photo of the returned item{seal_note}.{ref_note}
 
 Rules:
-- match = false if the item type, colour or pattern differs from the order.
-- screen_photo = true if the photo shows a phone/laptop screen or a printout instead of a real item (moire, bezels, glare, pixels). Then decision = hold.
-- decision = full_refund only if match, tags_on, damage = none, not used and not screen_photo.
-- decision = partial_refund if it matches but tags are missing or damage is minor.
+- match = false if the model, colour or storage (when visible) differs from the order.
+- screen_intact = false for any crack or chip on the screen or glass.
+- serial_match = true only if you can read the IMEI or serial (on the box label, the back, the SIM tray or a Settings > About screen on the returned phone itself) and its last 4 digits equal the expected ending. If you can't read it, false.
+- screen_photo = true if the photo shows ANOTHER device's screen or a printout standing in for the item (moire, bezels around a picture, glare). A photo of the returned phone showing its own About screen is fine.
+- decision = full_refund only if match, screen_intact, packaging_ok, damage = none and not used and not screen_photo.
+- decision = partial_refund if it matches but something minor is off (box or accessory missing, minor wear).
 - decision = hold for anything else, or if you are unsure.
 - reason: one plain sentence.
 Return only the JSON object."""
@@ -60,6 +66,7 @@ def _build_prompt(order, has_seal: bool, has_ref: bool) -> str:
         product_name=order["product_name"],
         product_description=order["product_description"],
         amount=order["amount_paise"] // 100,
+        serial=order["serial_last4"] or "not given",
         seal_note=" (the second image is the numbered seal bag)" if has_seal else "",
         ref_note=" The last image is the catalogue photo of what was ordered." if has_ref else "",
     )
@@ -120,16 +127,19 @@ def _check_gemini(prompt: str, imgs) -> dict:
 
 
 def _check_mock(mock_case: str | None) -> dict:
-    """Offline backup for dev and for the demo if Wi-Fi dies. mock_case: ok | wrong | screen."""
-    base = dict(match=True, tags_on=True, damage="none", used=False, screen_photo=False,
-                seal_number="WP-000123", decision="full_refund", confidence=0.93,
-                reason="Matches the order, tags on, no signs of use.")
-    if mock_case == "wrong":
-        base.update(match=False, decision="hold", confidence=0.9,
-                    reason="Colour does not match the ordered indigo kurta.")
+    """Offline backup for dev and for the demo if Wi-Fi dies. mock_case: ok | partial | wrong | screen."""
+    base = dict(match=True, screen_intact=True, packaging_ok=True, damage="none", used=False,
+                serial_match=True, screen_photo=False, seal_number="WP-000123", decision="full_refund",
+                confidence=0.93, reason="Same model and colour, screen intact, IMEI matches the order.")
+    if mock_case == "partial":
+        base.update(serial_match=False, confidence=0.88,
+                    reason="Matches the order, but the IMEI isn't visible, so the rest comes after the hub check.")
+    elif mock_case == "wrong":
+        base.update(match=False, serial_match=False, decision="hold", confidence=0.9,
+                    reason="This is a different model from the one ordered.")
     elif mock_case == "screen":
-        base.update(screen_photo=True, decision="hold", confidence=0.95,
-                    reason="This is a photo of a screen, not the real item.")
+        base.update(screen_photo=True, serial_match=False, decision="hold", confidence=0.95,
+                    reason="This is a photo of another screen, not the real phone.")
     return base
 
 
