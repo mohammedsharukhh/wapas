@@ -53,7 +53,7 @@ Never commit `.env` or any API key (`.gitignore` already blocks `.env`).
 
 ## Run the apps
 
-- iOS: see [ios/README.md](ios/README.md). Set the backend URL in `ios/Wapas/Config.swift`.
+- iOS: see [ios/README.md](ios/README.md). Starts in mock mode; set the backend URL in the app under Settings.
 - Android: see [android/README.md](android/README.md). Set `BASE_URL` in `android/app/build.gradle.kts`.
 
 ## Demo order (4 minutes)
