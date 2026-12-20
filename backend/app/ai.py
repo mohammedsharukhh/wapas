@@ -16,7 +16,7 @@ VERDICT_SCHEMA = {
         "serial_match": {"type": "boolean", "description": "IMEI or serial is readable and its last 4 digits match the order. False if not visible."},
         "screen_photo": {"type": "boolean", "description": "Photo is of another screen or a printout, not the real item."},
         "seal_number": {"type": "string", "description": "Seal bag number read from the photo, or empty."},
-        "decision": {"type": "string", "enum": ["full_refund", "partial_refund", "hold"]},
+        "decision": {"type": "string", "enum": ["full_refund", "hold"]},
         "confidence": {"type": "number"},
         "reason": {"type": "string", "description": "One short sentence the rider and customer can read."},
     },
@@ -37,11 +37,10 @@ The first image is the rider's photo of the returned item{seal_note}.{ref_note}
 Rules:
 - match = false if the model, colour or storage (when visible) differs from the order.
 - screen_intact = false for any crack or chip on the screen or glass.
-- serial_match = true only if you can read the IMEI or serial (on the box label, the back, the SIM tray or a Settings > About screen on the returned phone itself) and its last 4 digits equal the expected ending. If you can't read it, false.
+- serial_match = true only if you can read the IMEI or serial and its last 4 digits equal the expected ending. If you can't read it, false. This is informational only.
 - screen_photo = true if the photo shows ANOTHER device's screen or a printout standing in for the item (moire, bezels around a picture, glare). A photo of the returned phone showing its own About screen is fine.
-- decision = full_refund only if match, screen_intact, packaging_ok, damage = none and not used and not screen_photo.
-- decision = partial_refund if it matches but something minor is off (box or accessory missing, minor wear).
-- decision = hold for anything else, or if you are unsure.
+- decision = full_refund if the photo shows the ordered phone (match = true) and it is a real phone, not a photo of a screen.
+- decision = hold for any other item, a different model, or a photo of a screen.
 - reason: one plain sentence.
 Return only the JSON object."""
 
@@ -127,19 +126,16 @@ def _check_gemini(prompt: str, imgs) -> dict:
 
 
 def _check_mock(mock_case: str | None) -> dict:
-    """Offline backup for dev and for the demo if Wi-Fi dies. mock_case: ok | partial | wrong | screen."""
+    """Offline backup for dev and for the demo if Wi-Fi dies. mock_case: ok | wrong | screen."""
     base = dict(match=True, screen_intact=True, packaging_ok=True, damage="none", used=False,
                 serial_match=True, screen_photo=False, seal_number="WP-000123", decision="full_refund",
-                confidence=0.93, reason="Same model and colour, screen intact, IMEI matches the order.")
-    if mock_case == "partial":
-        base.update(serial_match=False, confidence=0.88,
-                    reason="Matches the order, but the IMEI isn't visible, so the rest comes after the hub check.")
-    elif mock_case == "wrong":
+                confidence=0.93, reason="This is the ordered iPhone: same model and colour.")
+    if mock_case == "wrong":
         base.update(match=False, serial_match=False, decision="hold", confidence=0.9,
-                    reason="This is a different model from the one ordered.")
+                    reason="This isn't the ordered iPhone, so there's no refund.")
     elif mock_case == "screen":
         base.update(screen_photo=True, serial_match=False, decision="hold", confidence=0.95,
-                    reason="This is a photo of another screen, not the real phone.")
+                    reason="This is a photo of a screen, not the real iPhone, so there's no refund.")
     return base
 
 

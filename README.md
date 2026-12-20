@@ -62,13 +62,13 @@ Never commit `.env` or any API key (`.gitignore` already blocks `.env`).
 1. Show the sandbox order: an iPhone, cash on delivery, delivered and paid. Tap **Reset demo** on the Rider phone first.
 2. Customer has booked a return; the Rider app shows the pickup.
 3. At the "door" the customer reads out the return OTP (`4821`).
-4. Rider photographs the real iPhone on stage with its IMEI showing (box label, or Settings > General > About on the phone), plus the numbered seal bag.
-5. AI verdict in about 10 seconds: same model, screen intact, IMEI matches, full refund.
+4. Rider photographs the real iPhone on stage, plus the numbered seal bag.
+5. AI verdict in about 10 seconds: it's the ordered iPhone, full refund.
 6. Customer phone: the wallet goes from ₹0 to the phone's price with the credit animation, then a mock kirana QR spend.
-7. Fraud try: Reset, then a different phone model, then a laptop or phone screen showing the catalogue picture. Both are held.
+7. Fraud try: Reset, then any other item, then a screen showing a picture of the iPhone. Both get no refund.
 8. Close on the slide: refund time 10 seconds against 6 days, loss rate as the pilot metric.
 
-Phones cost more, so the rule is: full refund at the door only when the IMEI matches the order. If the IMEI isn't visible, the customer gets a part refund now and the rest after the hub check.
+Demo rule: the photo shows the ordered iPhone → full refund. Any other item, or a photo of a screen → no refund. The IMEI is checked if it's visible, but it never blocks the refund.
 
 Keep a recorded video of the full flow in case the venue Wi-Fi fails, and switch the backend to `AI_PROVIDER=mock` as a last resort.
 

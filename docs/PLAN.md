@@ -52,7 +52,7 @@ The gap: none of these brings new money into the wallet. A COD refund does.
 
 ### User story
 
-Priya orders a ₹1,499 kurta on cash on delivery and pays the rider in cash. It doesn't fit, so she books a return. Next day the rider comes and she gives her return OTP. The rider's app asks for photos (front, back, brand tag, MRP tag) and the seal number of the return bag. In about 10 seconds the AI says it matches the order: same design and colour, tags on, no wear. Priya picks Paytm wallet, and ₹1,499 lands before the rider leaves her door. She had no Paytm wallet, so she verifies her mobile number by OTP and gets a basic wallet. That evening she spends ₹300 at a kirana with a Paytm Soundbox. A week later Paytm offers full KYC to unlock transfers.
+Priya orders an iPhone on cash on delivery and pays the rider in cash. It's the wrong colour, so she books a return. Next day the rider comes and she gives her return OTP. The rider's app asks for a photo of the phone and the seal number of the return bag. In about 10 seconds the AI says it's the ordered iPhone. Priya picks Paytm wallet, and the full amount lands before the rider leaves her door. She had no Paytm wallet, so she verifies her mobile number by OTP and gets a basic wallet. That evening she spends ₹300 at a kirana with a Paytm Soundbox. A week later Paytm offers full KYC to unlock transfers.
 
 ## The solution
 
@@ -139,16 +139,16 @@ Two phones: **Rider app on the iPhone, Customer app on the Android phone**, one 
 1. Show the sandbox order: an iPhone (price set in `backend/app/demo_config.py`), cash on delivery, delivered and paid. Tap **Reset demo** first.
 2. The customer has booked a return; the rider app shows the pickup.
 3. At the "door" the customer gives the return OTP (`4821`), and the rider opens the camera.
-4. The rider photographs the real iPhone on stage with its IMEI showing (box label or About screen), plus the seal bag number.
-5. The AI verdict appears in about 10 seconds: same model and colour, screen intact, IMEI matches, full refund now.
+4. The rider photographs the real iPhone on stage, plus the seal bag number.
+5. The AI verdict appears in about 10 seconds: it's the ordered iPhone, full refund now.
 6. Customer phone: the full price is credited with the animation.
-7. Fraud try: a different phone model, then a screen showing the catalogue picture. Both are held.
+7. Fraud try: any other item, then a screen showing a picture of the iPhone. Both get no refund.
 8. The customer pays ₹300 at a mock kirana QR, then the app offers full KYC.
 9. Close: refund time 10 seconds against 6 days, loss rate as the pilot metric.
 
 **Bring:** the demo iPhone, a second phone of a different model for the fraud try, a printed seal bag, and a recorded backup video in case the Wi-Fi fails.
 
-**Phones and the refund rule:** full refund at the door only when the IMEI matches the order. If the IMEI isn't visible, the customer gets a part refund now and the rest after the hub check.
+**Demo refund rule:** the photo shows the ordered iPhone → full refund. Any other item, or a photo of a screen → no refund. The IMEI is shown if visible but never blocks the refund.
 
 **Keep it honest:** say which parts are real (camera, model call, ledger) and which are sandbox (Paytm wallet API, courier, KYC, brand dashboard).
 

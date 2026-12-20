@@ -33,34 +33,24 @@ final class MockBackend {
 
         let verdict: Verdict
         switch AppSettings.mockVerdict {
-        case "partial":
-            verdict = Verdict(match: true, screenIntact: true, packagingOk: true, damage: "none", used: false,
-                              serialMatch: false, screenPhoto: false, sealNumber: "WP-000123",
-                              decision: "partial_refund", confidence: 0.88,
-                              reason: "Matches the order, but the IMEI isn't visible, so the rest comes after the hub check.")
         case "wrong":
             verdict = Verdict(match: false, screenIntact: true, packagingOk: true, damage: "none", used: false,
                               serialMatch: false, screenPhoto: false, sealNumber: "WP-000123",
                               decision: "hold", confidence: 0.9,
-                              reason: "This is a different model from the one ordered.")
+                              reason: "This isn't the ordered iPhone, so there's no refund.")
         case "screen":
             verdict = Verdict(match: true, screenIntact: true, packagingOk: true, damage: "none", used: false,
                               serialMatch: false, screenPhoto: true, sealNumber: "",
                               decision: "hold", confidence: 0.95,
-                              reason: "This is a photo of another screen, not the real phone.")
+                              reason: "This is a photo of a screen, not the real iPhone, so there's no refund.")
         default:
             verdict = Verdict(match: true, screenIntact: true, packagingOk: true, damage: "none", used: false,
                               serialMatch: true, screenPhoto: false, sealNumber: "WP-000123",
                               decision: "full_refund", confidence: 0.93,
-                              reason: "Same model and colour, screen intact, IMEI matches the order.")
+                              reason: "This is the ordered iPhone: same model and colour.")
         }
 
-        let credit: Double
-        switch verdict.decision {
-        case "full_refund": credit = demoOrder.amountRupees
-        case "partial_refund": credit = demoOrder.amountRupees / 2
-        default: credit = 0
-        }
+        let credit: Double = verdict.decision == "full_refund" ? demoOrder.amountRupees : 0
         if verdict.decision != "hold" {
             settled = true
             balance += credit

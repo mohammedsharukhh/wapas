@@ -32,10 +32,10 @@ The brand waits for the warehouse to inspect the item, because nobody at the doo
 ## 5. Live demo: two phones, one real return
 1. iPhone ordered on COD, delivered and paid
 2. Customer gives the return OTP
-3. Rider (phone) shoots the iPhone with its IMEI showing, and the seal bag
-4. AI verdict: same model, screen intact, IMEI matches, full refund
+3. Rider (phone) shoots the iPhone and the seal bag
+4. AI verdict: it's the ordered iPhone, full refund
 5. Customer (phone) sees the refund land
-6. Fraud try: wrong model, then a photo of a screen, both held
+6. Fraud try: another item, then a photo of a screen: no refund
 7. ₹300 spent at a mock kirana QR
 
 Real: camera photos, model call, refund rules and ledger, OTP check. Sandbox: Paytm wallet API, courier, KYC, brand dashboard.

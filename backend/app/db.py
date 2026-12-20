@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS orders (
     amount_paise INTEGER NOT NULL,
     payment_mode TEXT NOT NULL,    -- COD
     return_otp TEXT NOT NULL,
-    status TEXT NOT NULL           -- delivered | return_requested | refunded | partially_refunded | held
+    status TEXT NOT NULL           -- delivered | return_requested | refunded | held
 );
 CREATE TABLE IF NOT EXISTS wallets (
     customer_id TEXT PRIMARY KEY,
@@ -72,7 +72,7 @@ def init_db(reset: bool = False) -> None:
     with connect() as conn:
         cols = [r[1] for r in conn.execute("PRAGMA table_info(orders)").fetchall()]
         if cols and "serial_last4" not in cols:
-            reset = True  # old kurta-era database: rebuild it
+            reset = True  # database from an older version of the demo: rebuild it
         if reset:
             conn.executescript("DROP TABLE IF EXISTS orders; DROP TABLE IF EXISTS wallets; DROP TABLE IF EXISTS ledger;")
         conn.executescript(SCHEMA)

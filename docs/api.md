@@ -28,7 +28,7 @@ Orders waiting for a return pickup (rider's list).
   }
 ]
 ```
-`status`: `return_requested` | `refunded` | `partially_refunded` | `held`. The return OTP is never sent to the apps.
+`status`: `return_requested` | `refunded` | `held`. The return OTP is never sent to the apps.
 The demo phone, its price and its IMEI ending are set in `backend/app/demo_config.py` (placeholders until you edit them).
 
 ## GET /orders/{order_id}
@@ -40,9 +40,9 @@ One order, same shape as an item above.
 | Field | Required | Notes |
 |---|---|---|
 | `otp` | yes | Return OTP the customer reads out. Demo value: `4821` |
-| `photo` | yes | JPEG/PNG/WebP of the returned phone with its IMEI visible (box label or its own About screen), up to 8 MB (send ~1600px JPEG) |
+| `photo` | yes | JPEG/PNG/WebP of the returned iPhone, up to 8 MB (send ~1600px JPEG). Showing the IMEI is optional |
 | `seal_photo` | no | Photo of the numbered seal bag |
-| `mock_case` | no | Only when the backend runs in mock mode: `ok`, `partial` (IMEI not visible), `wrong` (other model) or `screen` |
+| `mock_case` | no | Only when the backend runs in mock mode: `ok`, `wrong` (not the ordered iPhone) or `screen` (photo of a screen) |
 
 Response 200:
 ```json
@@ -59,7 +59,7 @@ Response 200:
     "seal_number": "WP-000123",
     "decision": "full_refund",
     "confidence": 0.93,
-    "reason": "Same model and colour, screen intact, IMEI matches the order."
+    "reason": "This is the ordered iPhone: same model and colour."
   },
   "credited_paise": 6990000,
   "credited_rupees": 69900.0,
@@ -68,9 +68,10 @@ Response 200:
   "sandbox": true
 }
 ```
-- `decision`: `full_refund` (100%), `partial_refund` (`PARTIAL_REFUND_PERCENT`, default 50%), `hold` (0, rider can re-shoot).
+- `decision`: `full_refund` (100%) or `hold` (no refund; the rider can re-shoot).
 - The server overrides the model: no match, a cracked screen, a photo of a screen or major damage is always `hold`; missing box or accessories, use or minor damage can never be `full_refund`.
-- Costly items (above `INSTANT_FULL_REFUND_LIMIT_RUPEES`, ₹10,000 by default) get a `full_refund` only when `serial_match` is true. Otherwise they get a `partial_refund` now and the rest after the hub check.
+- Demo rule, decided by the server: the photo shows the ordered iPhone (`match` true) and it is a real phone, not a photo of a screen (`screen_photo` false) → `full_refund`. Anything else → `hold`.
+- `screen_intact`, `packaging_ok`, `damage`, `used` and `serial_match` (IMEI) are shown on the verdict screen but don't block the refund.
 - If the AI call fails, the result is a `hold`, never a refund.
 
 Errors (`{"detail": "..."}`): 401 wrong OTP, 404 unknown order, 409 already refunded, 413 photo too large, 415 wrong image type.

@@ -13,9 +13,7 @@ except ImportError:
     pass
 
 from . import ai, db
-from .demo_config import INSTANT_FULL_REFUND_LIMIT_RUPEES
 
-PARTIAL_PCT = int(os.getenv("PARTIAL_REFUND_PERCENT", "50"))
 MAX_PHOTO_BYTES = 8 * 1024 * 1024
 
 app = FastAPI(title="Wapas", version="0.1.0")
@@ -91,7 +89,7 @@ async def verify_return(
     otp: str = Form(...),
     photo: UploadFile = File(...),
     seal_photo: UploadFile | None = File(None),
-    mock_case: str | None = Form(None),  # only used when AI_PROVIDER=mock: ok | partial | wrong | screen
+    mock_case: str | None = Form(None),  # only used in mock mode: ok | wrong | screen
 ):
     with db.connect() as conn:
         order = conn.execute("SELECT * FROM orders WHERE id=?", (order_id,)).fetchone()
@@ -114,24 +112,18 @@ async def verify_return(
         provider = "error"
 
     # Server-side guard rails: the model suggests, these rules decide.
-    decision = verdict.get("decision", "hold")
-    if (not verdict.get("match") or verdict.get("screen_photo") or verdict.get("damage") == "major"
-            or not verdict.get("screen_intact")):
+    # Demo rule, kept simple: the photo shows the ordered iPhone (right model, a real phone,
+    # not a photo of a screen) -> full refund. Anything else -> hold, no refund.
+    # Screen, box and IMEI are shown on the verdict screen but don't block the refund.
+    if verdict.get("match") and not verdict.get("screen_photo"):
+        decision = "full_refund"
+    else:
         decision = "hold"
-    if decision == "full_refund" and (not verdict.get("packaging_ok") or verdict.get("used")
-                                      or verdict.get("damage") != "none"):
-        decision = "partial_refund"
-    # Costly items (phones): full refund at the door only when the IMEI matches the order.
-    if (decision == "full_refund" and order["amount_paise"] > INSTANT_FULL_REFUND_LIMIT_RUPEES * 100
-            and not verdict.get("serial_match")):
-        decision = "partial_refund"
-        if "IMEI" not in verdict.get("reason", ""):
-            verdict["reason"] = verdict.get("reason", "") + " IMEI not confirmed, so the rest comes after the hub check."
     verdict["decision"] = decision
 
     amount = order["amount_paise"]
-    credit = {"full_refund": amount, "partial_refund": amount * PARTIAL_PCT // 100, "hold": 0}[decision]
-    status = {"full_refund": "refunded", "partial_refund": "partially_refunded", "hold": "held"}[decision]
+    credit = amount if decision == "full_refund" else 0
+    status = "refunded" if decision == "full_refund" else "held"
 
     with db.connect() as conn:
         # Holds stay retryable for the demo (rider can re-shoot); refunds settle the order.

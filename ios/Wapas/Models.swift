@@ -20,7 +20,7 @@ struct Verdict: Codable {
     let serialMatch: Bool         // IMEI / serial readable and matches the order
     let screenPhoto: Bool
     let sealNumber: String
-    let decision: String          // full_refund | partial_refund | hold
+    let decision: String          // full_refund | hold
     let confidence: Double
     let reason: String
 }

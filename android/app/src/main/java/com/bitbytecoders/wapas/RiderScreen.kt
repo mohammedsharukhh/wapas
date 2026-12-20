@@ -127,7 +127,7 @@ fun PickupScreen(order: Order, modifier: Modifier = Modifier, onBack: () -> Unit
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedButton(onClick = { shoot(false) }, modifier = Modifier.fillMaxWidth()) {
-            Text(if (itemFile == null) "Take phone photo (IMEI visible)" else "Phone photo ✓ (retake)")
+            Text(if (itemFile == null) "Take iPhone photo" else "Phone photo ✓ (retake)")
         }
         OutlinedButton(onClick = { shoot(true) }, modifier = Modifier.fillMaxWidth()) {
             Text(if (sealFile == null) "Take seal bag photo (optional)" else "Seal photo ✓ (retake)")
@@ -165,7 +165,7 @@ fun VerdictCard(r: VerifyResult) {
             Text(v.reason)
             Text("Same model and colour: ${if (v.match) "Yes" else "No"}")
             Text("Screen intact: ${if (v.screenIntact) "Yes" else "No"}")
-            Text("IMEI matches: ${if (v.serialMatch) "Yes" else "No"}")
+            Text("IMEI matches (if visible): ${if (v.serialMatch) "Yes" else "No"}")
             Text("Box and accessories: ${if (v.packagingOk) "Yes" else "No"}")
             Text("Damage: ${v.damage}")
             Text("Screen photo: ${if (v.screenPhoto) "Yes" else "No"}")

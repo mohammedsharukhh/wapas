@@ -113,7 +113,7 @@ struct BuiltForFooter: View {
 }
 
 extension Double {
-    /// ₹1,499 style.
+    /// Indian rupee style, e.g. ₹69,900.
     var rupees: String {
         let f = NumberFormatter()
         f.numberStyle = .decimal

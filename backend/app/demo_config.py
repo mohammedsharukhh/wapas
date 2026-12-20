@@ -12,6 +12,6 @@ DEMO_IMEI_LAST4 = "0000"
 # Catalogue photo in backend/assets/ (optional). The AI compares the rider's photo with it.
 DEMO_PRODUCT_IMAGE = "ORD1001.jpg"
 
-# Items above this price are refunded in full at the door only when the IMEI matches.
-# Otherwise they get a part refund now and the rest after the hub check.
-INSTANT_FULL_REFUND_LIMIT_RUPEES = 10000
+# Refund rule for the demo: the photo shows this iPhone (right model, a real phone,
+# not a photo of a screen) -> full refund. Any other item -> no refund (hold).
+# The IMEI is checked if it's visible, but it doesn't block the refund.

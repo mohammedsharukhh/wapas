@@ -193,7 +193,7 @@ struct PickupFlowView: View {
 
                 // Step 2: photos
                 VStack(alignment: .leading, spacing: 12) {
-                    StepHeader(number: 2, title: "Photos", subtitle: "The phone with its IMEI visible (box label or About screen), then the seal bag")
+                    StepHeader(number: 2, title: "Photos", subtitle: "The returned iPhone, then the seal bag")
                     HStack(spacing: 12) {
                         CaptureTile(title: "Phone", required: true, image: itemPhoto) { showItemCamera = true }
                         CaptureTile(title: "Seal bag", required: false, image: sealPhoto) { showSealCamera = true }
@@ -424,7 +424,7 @@ struct VerdictView: View {
                 VStack(spacing: 10) {
                     CheckRow(label: "Same model and colour", ok: v.match)
                     CheckRow(label: "Screen intact", ok: v.screenIntact)
-                    CheckRow(label: "IMEI matches the order", ok: v.serialMatch)
+                    CheckRow(label: "IMEI matches (if visible)", ok: v.serialMatch)
                     CheckRow(label: "Box and accessories", ok: v.packagingOk)
                     CheckRow(label: "No damage", ok: v.damage == "none", detail: v.damage == "none" ? nil : v.damage.capitalized)
                     CheckRow(label: "Real phone, not a photo of a screen", ok: !v.screenPhoto)

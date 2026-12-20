@@ -28,6 +28,6 @@ enum AppSettings {
 
     static var mockMode: Bool { UserDefaults.standard.bool(forKey: Keys.mockMode) }
 
-    /// ok | partial | wrong | screen
+    /// ok | wrong | screen
     static var mockVerdict: String { UserDefaults.standard.string(forKey: Keys.mockVerdict) ?? "ok" }
 }
